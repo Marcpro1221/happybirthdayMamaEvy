@@ -1,13 +1,13 @@
 :root {
   color-scheme: light;
-  --navy: #142847;
+  --navy: #12345a;
   --cream: #fff8e9;
   --paper: #fffdf7;
-  --yellow: #f5bd4b;
-  --coral: #e9594c;
-  --green: #56ad91;
-  --blue: #6685c4;
-  --ink: #24334c;
+  --yellow: #efb43f;
+  --coral: #cf493f;
+  --green: #34785e;
+  --blue: #245b9d;
+  --ink: #193b63;
   font-family: "DM Sans", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -18,13 +18,14 @@ body { margin: 0; background: var(--navy); color: var(--paper); font-size: 16px;
 button, a { font: inherit; }
 a { color: inherit; }
 .site-shell { width: min(100%, 1440px); margin: 0 auto; overflow: hidden; background: var(--navy); }
-.topbar { height: 76px; padding: 0 clamp(22px, 6vw, 88px); display: flex; align-items: center; justify-content: space-between; }
+.topbar { height: 76px; padding: 0 clamp(22px, 6vw, 88px); display: flex; align-items: center; justify-content: space-between; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, #26774f 0 33.33%, #fff9eb 33.33% 66.66%, #c8443c 66.66%) 1; }
 .brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; font-size: .91rem; font-weight: 700; letter-spacing: .02em; }
 .brand-mark { display: grid; place-items: center; color: var(--yellow); font-size: 1.6rem; }
 .topbar-note { color: #c4ccda; font-size: .85rem; }
-.hero { min-height: 625px; position: relative; padding: 76px clamp(24px, 9vw, 128px) 76px clamp(24px, 9vw, 128px); display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 42px; overflow: hidden; text-align: center; }
+.hero { min-height: 625px; position: relative; padding: 76px clamp(24px, 9vw, 128px) 76px clamp(24px, 9vw, 128px); display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 42px; overflow: hidden; text-align: center; background: radial-gradient(ellipse at 78% 53%, #1b4778 0, var(--navy) 55%); }
 .papel-picado { position: absolute; height: clamp(45px, 6.4vw, 86px); top: 0; left: 0; width: 100%; filter: drop-shadow(0 8px 8px #0b19304f); }
 .papel-picado svg { width: 100%; height: 100%; }
+.hero::after { content: "✿  ✧  ✿"; position: absolute; right: 4%; bottom: 1%; color: #ffffff0d; font-family: Georgia, serif; font-size: clamp(4rem, 10vw, 9rem); letter-spacing: .3em; pointer-events: none; }
 .hero-copy { position: relative; z-index: 1; max-width: 590px; padding-top: 11px; margin-inline: auto; }
 .eyebrow { margin: 0 0 20px; color: #ffd77b; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .eyebrow-star { margin-right: 7px; font-size: 1.15rem; vertical-align: -2px; }
@@ -56,7 +57,7 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; }
 .candle i { position: absolute; left: 1px; top: -15px; width: 8px; height: 13px; border-radius: 70% 20% 65% 35%; transform: rotate(45deg); background: var(--yellow); box-shadow: 0 0 17px #ffc4509c; animation: flicker 1.2s ease-in-out infinite alternate; }
 .candle:nth-child(2n) i { animation-delay: -.7s; }
 .cake-top { height: 24px; background: #fff2dc; border-radius: 50%; border: 5px solid #f2a98e; position: relative; z-index: 2; margin-bottom: -10px; }
-.cake-body { height: 124px; display: flex; align-items: center; justify-content: center; gap: 17px; color: #fff1db; border: 5px solid #e59a7d; border-top: 0; border-radius: 0 0 26px 26px; background: #e9594c; box-shadow: inset 0 -13px #d74e44; }
+.cake-body { height: 124px; display: flex; align-items: center; justify-content: center; gap: 17px; color: #fff1db; border: 5px solid #e59a7d; border-top: 0; border-radius: 0 0 26px 26px; background: repeating-linear-gradient(90deg, #c9443c 0 31px, #f1bd4b 31px 36px, #c9443c 36px 67px); box-shadow: inset 0 -13px #b93c37; }
 .cake-60 { font-family: "Fraunces", Georgia, serif; font-size: 3.6rem; font-weight: 800; letter-spacing: -.08em; }
 .cake-flower { color: var(--yellow); font-size: 1.3rem; }
 .cake-plate { width: 292px; height: 19px; margin: 0 0 0 -16px; border-radius: 50%; background: #6685c4; border-bottom: 5px solid #526fa8; }
@@ -65,20 +66,21 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; }
 .flower { position: absolute; z-index: 2; color: var(--coral); font-size: 3.1rem; text-shadow: 0 3px 0 #b7463e; }
 .flower-left { bottom: 54px; left: 18px; transform: rotate(-15deg); }
 .flower-right { top: 48px; left: 48px; color: var(--green); transform: rotate(15deg); }
-.wishes { padding: 90px clamp(24px, 9vw, 128px) 104px; background: var(--cream); color: var(--ink); }
+.wishes { padding: 76px clamp(24px, 9vw, 128px) 90px; background: linear-gradient(180deg, #fff8e9, #fbf2dc); color: var(--ink); }
+.talavera-trim { height: 23px; background-color: #f8f1df; background-image: url("talavera-trim.svg"); background-repeat: repeat-x; background-size: 120px 23px; border-block: 1px solid #1c568a; }
 .section-heading { text-align: center; margin-bottom: 38px; }
 .eyebrow-dark { margin-bottom: 11px; color: #bc5345; }
 .section-heading h2 { margin-bottom: 10px; font-size: clamp(2.35rem, 4vw, 3.45rem); letter-spacing: -.04em; }
 .section-heading > p:last-child { color: #697181; font-size: 1rem; }
 .wish-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
-.wish-card { min-height: 220px; padding: 25px 24px 24px; border-radius: 15px; }
-.wish-card-coral { background: #f9dfd2; }
-.wish-card-green { background: #dceee2; }
-.wish-card-blue { background: #e0e7f7; }
+.wish-card { min-height: 220px; padding: 25px 24px 24px; border-radius: 8px; border: 1px solid #173f6a26; box-shadow: 0 5px 0 #173f6a13; }
+.wish-card-coral { background: #f8dfd2; border-top: 4px solid #c8443c; }
+.wish-card-green { background: #dce9d9; border-top: 4px solid #34785e; }
+.wish-card-blue { background: #e0e8f3; border-top: 4px solid #245b9d; }
 .wish-icon { display: inline-grid; place-items: center; width: 43px; height: 43px; margin-bottom: 14px; border-radius: 50%; color: var(--navy); background: #ffffff91; font-size: 1.4rem; }
 .wish-card h3 { margin-bottom: 8px; font-family: "Fraunces", Georgia, serif; font-size: 1.36rem; }
 .wish-card p { margin-bottom: 0; color: #4d5869; font-size: .94rem; line-height: 1.65; }
-.note-section { position: relative; overflow: hidden; padding: 91px 24px 100px; text-align: center; background: #f5bd4b; color: var(--navy); }
+.note-section { position: relative; overflow: hidden; padding: 91px 24px 100px; text-align: center; background: linear-gradient(140deg, #efb43f, #f6c85b 65%, #df9444); color: var(--navy); }
 .note-inner { position: relative; z-index: 1; max-width: 670px; margin: 0 auto; }
 .note-section .eyebrow { margin-bottom: 13px; color: #8a4939; }
 .note-section h2 { margin-bottom: 25px; font-size: clamp(2.5rem, 4.5vw, 3.9rem); letter-spacing: -.045em; line-height: 1.06; }
@@ -86,7 +88,7 @@ h1, h2 { font-family: "Fraunces", Georgia, serif; }
 .button-coral:hover { background: #d94d42; }
 .note-decoration { position: absolute; left: max(5%, calc((100% - 1000px) / 2)); top: 38px; color: #e9594c; font-size: 6rem; opacity: .43; transform: rotate(-16deg); }
 .note-sun { position: absolute; right: max(4%, calc((100% - 1000px) / 2)); bottom: 18px; color: #e9594c; font-size: 8rem; opacity: .34; }
-.birthday-note { max-width: 640px; margin: 30px auto 0; padding: 25px 30px; border-radius: 13px; background: #fff8e9; box-shadow: 0 12px 30px #7d4b1930; animation: note-in .35s ease both; }
+.birthday-note { max-width: 640px; margin: 30px auto 0; padding: 25px 30px; border-radius: 6px; border: 2px solid #245b9d; background: #fff8e9; box-shadow: 0 0 0 5px #fff8e980, 0 12px 30px #7d4b1930; animation: note-in .35s ease both; }
 .birthday-note[hidden] { display: none; }
 .birthday-note p { margin-bottom: 13px; color: #47536a; font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; line-height: 1.75; }
 .birthday-note .note-signoff { margin-bottom: 0; color: #b4493e; font-family: "DM Sans", sans-serif; font-size: .95rem; font-weight: 700; }
