@@ -30,35 +30,62 @@ function confettiBurst() {
   }
 }
 
-function playBirthdayTune() {
+window.addEventListener("load", () => {
+  confettiBurst();
+}, { once: true });
+
+async function playBirthdayTune() {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
   if (!AudioContext) return false;
+
   const context = new AudioContext();
-  const melody = [523, 523, 587, 523, 698, 659, 523, 523, 587, 523, 784, 698];
-  const beat = 0.21;
-  melody.forEach((frequency, index) => {
-    const start = context.currentTime + index * beat;
+  try {
+    await context.resume();
+  } catch {
+    await context.close();
+    return false;
+  }
+
+  // A single, synthesized melody: the familiar Happy Birthday tune, with no vocals.
+  const melody = [
+    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [349.23, 1], [329.63, 2],
+    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [392, 1], [349.23, 2],
+    [261.63, 0.75], [261.63, 0.25], [523.25, 1], [440, 1], [349.23, 1], [329.63, 1], [293.66, 2],
+    [466.16, 0.75], [466.16, 0.25], [440, 1], [349.23, 1], [392, 1], [349.23, 2],
+  ];
+  const beat = 0.34;
+  let start = context.currentTime + 0.05;
+
+  melody.forEach(([frequency, beats]) => {
+    const duration = beat * beats;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = "triangle";
     oscillator.frequency.value = frequency;
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + beat * 0.83);
+    gain.gain.linearRampToValueAtTime(0.14, start + 0.025);
+    gain.gain.linearRampToValueAtTime(0.09, start + duration * 0.2);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.9);
     oscillator.connect(gain);
     gain.connect(context.destination);
     oscillator.start(start);
-    oscillator.stop(start + beat * 0.9);
+    oscillator.stop(start + duration * 0.92);
+    start += duration;
   });
-  window.setTimeout(() => context.close(), melody.length * beat * 1000 + 500);
+  window.setTimeout(() => context.close(), (start - context.currentTime) * 1000 + 300);
   return true;
 }
 
-partyButton.addEventListener("click", () => {
+partyButton.addEventListener("click", async () => {
   confettiBurst();
-  const played = playBirthdayTune();
+  let played = false;
+  try {
+    played = await playBirthdayTune();
+  } catch {
+    played = false;
+  }
   soundNote.textContent = played
-    ? "¡Eso! Un poquito de música y confeti para ti."
+    ? "¡Feliz cumpleaños! Una tonadita para celebrar."
     : "¡Confeti para ti! Tu navegador no pudo reproducir la tonadita.";
-  partyButton.setAttribute("aria-label", "Volver a celebrar con música y confeti");
+  partyButton.setAttribute("aria-label", "Reproducir la melodía de feliz cumpleaños y lanzar confeti");
 });
