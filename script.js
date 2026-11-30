@@ -1,38 +1,3 @@
-async function playBirthdayTune(context) {
-  await context.resume();
-  if (context !== audio) return;
-
-  // A single, synthesized melody: the familiar Happy Birthday tune, with no vocals.
-  const melody = [
-    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [349.23, 1], [329.63, 2],
-    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [392, 1], [349.23, 2],
-    [261.63, 0.75], [261.63, 0.25], [523.25, 1], [440, 1], [349.23, 1], [329.63, 1], [293.66, 2],
-    [466.16, 0.75], [466.16, 0.25], [440, 1], [349.23, 1], [392, 1], [349.23, 2],
-  ];
-  const beat = 0.34;
-  let start = context.currentTime + 0.05;
-
-  melody.forEach(([frequency, beats]) => {
-    const duration = beat * beats;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "triangle";
-    oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.14, start + 0.025);
-    gain.gain.linearRampToValueAtTime(0.09, start + duration * 0.2);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration * 0.9);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(start);
-    oscillator.stop(start + duration * 0.92);
-    start += duration;
-  });
-  window.setTimeout(() => stopTune(context), (start - context.currentTime) * 1000 + 300);
-  return true;
-}
-
-const scene = document.querySelector(".scene");
 const letter = document.querySelector("#letter");
 const openButton = document.querySelector("#open-letter");
 const message = document.querySelector("#message");
@@ -41,36 +6,41 @@ const announcement = document.querySelector("#announcement");
 const canvas = document.querySelector("#confetti");
 const brush = canvas.getContext("2d");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const colors = ["#9774ae", "#d999a6", "#e4bb75", "#89a58d", "#fff8ec"];
-let audio = null;
+const colors = ["#b84e73", "#e8a0ad", "#e7b878", "#a5a07d", "#fff1e8"];
+const track = document.querySelector("#birthday-music");
+let musicWanted = true;
+let opening = false;
 let particles = [];
 let frame = 0;
 let lastTime = 0;
 
-function stopTune(context) {
-  if (audio !== context) return;
-  audio = null;
-  music.setAttribute("aria-pressed", "false");
-  music.setAttribute("aria-label", "Reproducir música de cumpleaños");
-  if (context.state !== "closed") context.close().catch(() => {});
+function startMusic() {
+  if (!musicWanted || !track.paused) return;
+  const playback = track.play();
+  if (playback) playback.catch(error => {
+    // A blocked autoplay attempt is retried inside the next tap.
+    if (error.name === "NotSupportedError") {
+      announcement.textContent = "Tu navegador no pudo reproducir la música.";
+    }
+  });
 }
 
-music.addEventListener("click", async () => {
-  if (audio) {
-    stopTune(audio);
-    return;
-  }
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  try {
-    const context = new Audio();
-    audio = context;
-    music.setAttribute("aria-pressed", "true");
-    music.setAttribute("aria-label", "Detener la música");
-    await playBirthdayTune(context);
-  } catch {
-    if (audio) stopTune(audio);
-    announcement.textContent = "Tu navegador no pudo reproducir la música.";
-  }
+function updateMusicButton() {
+  music.setAttribute("aria-pressed", String(!track.paused));
+  music.setAttribute("aria-label", track.paused ? "Reproducir música de cumpleaños" : "Pausar la música");
+}
+
+track.addEventListener("playing", updateMusicButton);
+track.addEventListener("pause", updateMusicButton);
+track.addEventListener("ended", () => {
+  // Explicit replay also handles browsers that pause at the native loop boundary.
+  track.currentTime = 0;
+  startMusic();
+});
+music.addEventListener("click", () => {
+  musicWanted = track.paused;
+  if (musicWanted) startMusic();
+  else track.pause();
 });
 
 function resize() {
@@ -138,11 +108,39 @@ function showMessage(open) {
   }
 }
 
+function openLetter() {
+  if (opening || letter.classList.contains("opened")) return;
+  if (reduceMotion.matches) {
+    showMessage(true);
+    return;
+  }
+  opening = true;
+  letter.classList.add("wishing");
+  openButton.setAttribute("aria-disabled", "true");
+  announcement.textContent = "Pide un deseo. La velita se apaga.";
+  // Keep the front in place until the flame goes out and the smoke has risen.
+  window.setTimeout(() => {
+    showMessage(true);
+    window.setTimeout(() => {
+      letter.classList.remove("wishing");
+      openButton.removeAttribute("aria-disabled");
+      announcement.textContent = "";
+      opening = false;
+    }, 550);
+  }, 1900);
+}
+
 function celebrateTap(event, x, y) {
   confetti(x, y);
-  if (openButton.hidden || music.contains(event.target)) return;
-  const open = letter.classList.contains("opened");
-  if (!open || openButton.contains(event.target)) showMessage(!open);
+  if (music.contains(event.target)) return;
+  startMusic();
+  if (opening) return;
+  if (openButton.contains(event.target) && letter.classList.contains("opened")) {
+    showMessage(false);
+    openButton.focus();
+  } else if (openButton.contains(event.target) || letter.querySelector(".cover").contains(event.target)) {
+    openLetter();
+  }
 }
 
 let touchStart = null;
@@ -169,10 +167,5 @@ resize();
 window.addEventListener("resize", resize);
 window.addEventListener("load", () => {
   confetti(0, 0, true);
-  window.setTimeout(() => {
-    openButton.hidden = false;
-    scene.classList.add("ready");
-    document.querySelector(".waiting").setAttribute("aria-hidden", "true");
-    announcement.textContent = "Tu carta está lista. Toca para abrirla.";
-  }, 10000);
+  startMusic();
 }, { once: true });
