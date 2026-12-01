@@ -122,7 +122,7 @@ function openLetter() {
   opening = true;
   letter.classList.add("wishing");
   openButton.setAttribute("aria-disabled", "true");
-  announcement.textContent = "Pide un deseo. Se apagan las tres velitas y la vela del número 60.";
+  announcement.textContent = "Pide un deseo. Se apagan las tres velitas y la vela del número 50.";
   window.setTimeout(() => {
     showMessage(true);
     window.setTimeout(() => {

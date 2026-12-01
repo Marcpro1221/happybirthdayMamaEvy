@@ -1,6 +1,6 @@
-# ¡Feliz cumpleaños, ILY!
+# ¡Feliz cumpleaños, ELY!
 
-A small interactive birthday greeting for ILY, written in Mexican Spanish.
+A small interactive greeting for ELY's 50th birthday, written in Mexican Spanish.
 
 ## Run locally
 
