@@ -1,6 +1,6 @@
-# happybirthdayMamaEvy
+# ¡Feliz cumpleaños, ILY!
 
-A small interactive birthday greeting for Evy, written in Mexican Spanish.
+A small interactive birthday greeting for ILY, written in Mexican Spanish.
 
 ## Run locally
 

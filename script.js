@@ -18,8 +18,9 @@ function startMusic() {
   if (!musicWanted || !track.paused) return;
   const playback = track.play();
   if (playback) playback.catch(error => {
-    // A blocked autoplay attempt is retried inside the next tap.
-    if (error.name === "NotSupportedError") {
+    if (error.name === "NotAllowedError" && musicWanted && track.paused && !opening && !letter.classList.contains("opened")) {
+      openButton.querySelector("span").textContent = "Abrir con música";
+    } else if (error.name === "NotSupportedError") {
       announcement.textContent = "Tu navegador no pudo reproducir la música.";
     }
   });
@@ -30,10 +31,14 @@ function updateMusicButton() {
   music.setAttribute("aria-label", track.paused ? "Reproducir música de cumpleaños" : "Pausar la música");
 }
 
-track.addEventListener("playing", updateMusicButton);
+track.addEventListener("playing", () => {
+  updateMusicButton();
+  if (!letter.classList.contains("opened")) openButton.querySelector("span").textContent = "Abrir mi carta";
+});
 track.addEventListener("pause", updateMusicButton);
 track.addEventListener("ended", () => {
-  // Explicit replay also handles browsers that pause at the native loop boundary.
+  // WebKit can pause a looping WAV after seeking to zero. Replay on ended instead.
+  if (!musicWanted) return;
   track.currentTime = 0;
   startMusic();
 });
@@ -117,8 +122,7 @@ function openLetter() {
   opening = true;
   letter.classList.add("wishing");
   openButton.setAttribute("aria-disabled", "true");
-  announcement.textContent = "Pide un deseo. La velita se apaga.";
-  // Keep the front in place until the flame goes out and the smoke has risen.
+  announcement.textContent = "Pide un deseo. Se apagan las tres velitas y la vela del número 60.";
   window.setTimeout(() => {
     showMessage(true);
     window.setTimeout(() => {
@@ -127,13 +131,12 @@ function openLetter() {
       announcement.textContent = "";
       opening = false;
     }, 550);
-  }, 1900);
+  }, 2200);
 }
 
 function celebrateTap(event, x, y) {
   confetti(x, y);
   if (music.contains(event.target)) return;
-  startMusic();
   if (opening) return;
   if (openButton.contains(event.target) && letter.classList.contains("opened")) {
     showMessage(false);
@@ -152,12 +155,16 @@ document.addEventListener("touchend", event => {
   const touch = event.changedTouches[0];
   const start = touchStart;
   touchStart = null;
-  if (!start || event.target.closest("button") || event.touches.length) return;
+  if (!start || event.touches.length) return;
   if (Math.hypot(touch.clientX - start.clientX, touch.clientY - start.clientY) > 12) return;
+  if (!music.contains(event.target)) startMusic();
+  if (event.target.closest("button")) return;
   lastSurfaceTap = performance.now();
   celebrateTap(event, touch.clientX, touch.clientY);
 }, { passive: true });
 document.addEventListener("click", event => {
+  // Some mobile browsers grant playback on the click following touchend.
+  if (!music.contains(event.target)) startMusic();
   if (event.detail && !event.target.closest("button") && performance.now() - lastSurfaceTap < 700) return;
   const box = event.target.getBoundingClientRect();
   celebrateTap(event, event.detail ? event.clientX : box.left + box.width / 2,
@@ -165,7 +172,5 @@ document.addEventListener("click", event => {
 });
 resize();
 window.addEventListener("resize", resize);
-window.addEventListener("load", () => {
-  confetti(0, 0, true);
-  startMusic();
-}, { once: true });
+startMusic();
+window.addEventListener("load", () => confetti(0, 0, true), { once: true });

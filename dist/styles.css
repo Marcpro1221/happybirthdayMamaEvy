@@ -99,9 +99,9 @@ footer span { display: inline-flex; align-items: center; gap: 8px; }
 .birthday-cake { width: 70%; height: 60%; max-height: 215px; }
 .candle-scene span { font: italic clamp(1rem, min(6vw, 4vh), 1.9rem)/1.1 Georgia, serif; color: var(--rose); }
 .flame { transform-box: fill-box; transform-origin: center bottom; }
-.wishing .flame { animation: blow-out .95s ease-in .25s both; }
+.wishing .flame { animation: blow-out .95s ease-in calc(.25s + var(--blow-delay, 0s)) both; }
 .smoke { opacity: 0; stroke-dasharray: 75; stroke-dashoffset: 75; }
-.wishing .smoke { animation: smoke-rise .8s ease-out 1.08s both; }
+.wishing .smoke { animation: smoke-rise .8s ease-out calc(1.08s + var(--blow-delay, 0s)) both; }
 @keyframes blow-out {
   0%, 30% { transform: rotate(-5deg) scale(1); }
   48% { transform: rotate(9deg) scale(.94, 1.09); }
